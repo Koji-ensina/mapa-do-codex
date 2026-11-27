@@ -71,23 +71,36 @@ main > .wrap > * + * { margin-top: var(--s4); }
 .nav a { font-family: var(--font-display); font-weight: 600; font-size: 20px; text-decoration: none; padding: 4px 6px; border-radius: 10px; }
 .nav a:hover { text-decoration: underline; }
 .nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 3px; }
-.tools { display: flex; gap: var(--s1); }
-
-/* botoes. A sombra dura e um ::after, assim so transform e opacity animam. */
-.btn, .icon-btn {
-  position: relative; isolation: isolate; display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px;
-  font-family: var(--font-body); font-size: 15px; font-weight: 400; color: var(--text); text-decoration: none; text-align: left;
-  background: var(--surface); border: 3px solid var(--line); border-radius: 14px; padding: 10px 16px; cursor: pointer;
-  transition: transform 120ms var(--ease-ix);
+.tools { display: flex; gap: var(--s2); }
+@media (max-width: 639px) {
+  .brand { order: 1; } .tools { order: 2; margin-left: auto; } .nav { order: 3; width: 100%; gap: var(--s1) var(--s2); }
+  .nav a { font-size: 18px; padding: 2px 4px; }
 }
-.btn::after, .icon-btn::after {
-  content: ''; position: absolute; inset: -3px; z-index: -1; border-radius: 14px; background: var(--line);
+
+/* botoes e cartoes: fundo e contorno em ::before, sombra dura em ::after.
+   Assim so transform e opacity animam, e o texto fica sempre por cima. */
+.btn, .icon-btn, a.card {
+  position: relative; isolation: isolate; --bg: var(--surface);
+  color: var(--text); text-decoration: none; text-align: left; cursor: pointer;
+  background: none; border: 0; border-radius: 14px; transition: transform 120ms var(--ease-ix);
+}
+.btn::before, .icon-btn::before, a.card::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; background: var(--bg);
+  border: 3px solid var(--line); border-radius: 14px;
+}
+a.card::before { border-width: 2px; }
+.btn::after, .icon-btn::after, a.card::after {
+  content: ''; position: absolute; inset: 0; z-index: -2; border-radius: 14px; background: var(--line);
   transform: translate(4px, 4px); transition: transform 120ms var(--ease-ix);
 }
+.btn, .icon-btn {
+  display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  font-family: var(--font-body); font-size: 15px; font-weight: 400; padding: 13px 19px;
+}
 .btn strong { font-family: var(--font-display); font-weight: 800; font-size: var(--t1); line-height: 1.1; }
-.btn--accent { background: var(--accent); color: var(--on-accent); }
-.btn:hover, .icon-btn:hover { transform: translate(-2px, -2px) rotate(-1deg); }
-.btn:hover::after, .icon-btn:hover::after { transform: translate(6px, 6px); }
+.btn--accent { --bg: var(--accent); color: var(--on-accent); }
+.btn:hover, .icon-btn:hover, a.card:hover { transform: translate(-2px, -2px) rotate(-1deg); }
+.btn:hover::after, .icon-btn:hover::after, a.card:hover::after { transform: translate(6px, 6px); }
 .btn:active, .icon-btn:active { transform: translate(3px, 3px); }
 .btn:active::after, .icon-btn:active::after { transform: translate(1px, 1px); }
 .icon-btn { width: 44px; height: 44px; padding: 0; align-items: center; justify-content: center; }
@@ -96,18 +109,10 @@ main > .wrap > * + * { margin-top: var(--s4); }
 
 .btns { display: flex; gap: var(--s3); flex-wrap: wrap; align-items: flex-start; }
 
-/* cartoes */
-.card {
-  position: relative; isolation: isolate; display: block; background: var(--surface); color: var(--text);
-  border: 2px solid var(--line); border-radius: 14px; padding: var(--s2) var(--s3); text-decoration: none;
-  transition: transform 120ms var(--ease-ix);
-}
-a.card::after { content: ''; position: absolute; inset: -2px; z-index: -1; border-radius: 14px; background: var(--line); transform: translate(4px, 4px); transition: transform 120ms var(--ease-ix); }
-a.card:hover { transform: translate(-2px, -2px) rotate(-1deg); }
-a.card:hover::after { transform: translate(6px, 6px); }
+a.card { display: block; padding: var(--s2) var(--s3); }
 .card h3 { margin-bottom: 4px; }
 .card .area { font-size: 14px; color: var(--muted); margin: 0; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: var(--s3); }
+.grid { padding-bottom: 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: var(--s3); }
 
 /* destaque que desliza entre opcoes */
 .slide-group { position: relative; }
@@ -119,11 +124,11 @@ a.card:hover::after { transform: translate(6px, 6px); }
 .slide-group .opt { position: relative; z-index: 1; }
 .slide-group.has-hl .opt.is-hl { color: var(--on-accent); }
 .slide-group.has-hl .opt.is-hl .area { color: var(--on-accent); }
-.slide-group.has-hl a.opt.is-hl.card { background: transparent; }
+.slide-group.has-hl a.opt.is-hl.card::before { background: transparent; }
 
 /* paginas */
 .lead-line { color: var(--muted); font-size: var(--t1); font-family: var(--font-display); font-weight: 600; margin: var(--s1) 0 0; }
-.hero h1 { font-size: var(--hero); max-width: 14ch; }
+.hero h1 { font-size: var(--hero); max-width: 18ch; }
 .hero .btns { margin-top: var(--s5); }
 .exemplo-aviso { display: inline-block; font-size: 14px; border: 2px dashed var(--line); border-radius: 10px; padding: 2px 10px; margin: 0 0 var(--s2); }
 .search { display: grid; gap: var(--s1); max-width: 520px; }
@@ -132,8 +137,8 @@ a.card:hover::after { transform: translate(6px, 6px); }
   font: inherit; color: var(--text); background: var(--surface); border: 3px solid var(--line); border-radius: 14px; padding: 12px 16px; width: 100%;
 }
 .filters { display: flex; gap: var(--s2); flex-wrap: wrap; }
-.filters .btn { padding: 6px 16px; }
-.filters .btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.filters .btn { padding: 9px 19px; }
+.filters .btn[aria-pressed="true"] { --bg: var(--accent); color: var(--on-accent); }
 .bloco { border: 2px solid var(--line); border-radius: 14px; background: var(--surface); padding: var(--s3); }
 .bloco > * + * { margin-top: var(--s2); }
 .formula { font-family: var(--font-body); font-weight: 600; font-size: var(--t1); margin: 0; }
@@ -143,6 +148,8 @@ summary { cursor: pointer; font-family: var(--font-display); font-weight: 600; f
 details[open] summary { margin-bottom: var(--s1); }
 .prose > * + * { margin-top: var(--s2); }
 .lista-lisa { list-style: none; padding: 0; display: grid; gap: var(--s2); }
+
+#lista > section + section { margin-top: var(--s5); }
 
 /* rodape */
 .site-footer { position: relative; z-index: 10; padding-block: var(--s3); font-size: 14px; color: var(--muted); }
