@@ -1,0 +1,45 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { MODOS } from '../../site';
+
+export async function getStaticPaths() {
+  const topicos = await getCollection('topics');
+  return topicos.map((t) => ({ params: { slug: t.id }, props: { t } }));
+}
+const { t } = Astro.props;
+const { Content } = await render(t);
+const d = t.data;
+const temSalva = d.salva.pdf || d.salva.macetes.length || d.salva.formulas.length;
+const temEnsina = d.ensina.video || d.ensina.pdf || d.ensina.exercicios || t.body?.trim();
+---
+<Layout title={d.titulo} description={`${d.titulo}: ${d.area}. Treino rápido e explicação completa.`} mascote={d.mascote}>
+  <header>
+    <p class="muted" style="margin:0">{d.area}</p>
+    <h1>{d.titulo}</h1>
+    {d.exemplo && <p class="exemplo-aviso" style="margin-top: var(--s2)">Conteúdo de exemplo.</p>}
+  </header>
+
+  {temSalva && (
+    <section id="salva" class="bloco" aria-labelledby="h-salva">
+      <h2 id="h-salva">{MODOS.salva.titulo}</h2>
+      <p class="lead-line" style="margin:0">{MODOS.salva.linha}</p>
+      {d.salva.formulas.length > 0 && <div>{d.salva.formulas.map((f) => <p class="formula">{f}</p>)}</div>}
+      {d.salva.macetes.length > 0 && <ul>{d.salva.macetes.map((m) => <li>{m}</li>)}</ul>}
+      {d.salva.pdf && <a class="btn btn--accent" href={d.salva.pdf} download><strong>Baixar PDF</strong></a>}
+    </section>
+  )}
+
+  {temEnsina && (
+    <section id="ensina" class="bloco" aria-labelledby="h-ensina">
+      <h2 id="h-ensina">{MODOS.ensina.titulo}</h2>
+      <p class="lead-line" style="margin:0">{MODOS.ensina.linha}</p>
+      {d.ensina.video && <video controls preload="metadata" src={d.ensina.video} style="width:100%;max-width:720px;border:3px solid var(--line);border-radius:14px"></video>}
+      {t.body?.trim() && <div class="prose"><Content /></div>}
+      <div class="btns">
+        {d.ensina.pdf && <a class="btn btn--accent" href={d.ensina.pdf} download><strong>Baixar PDF</strong></a>}
+        {d.ensina.exercicios && <a class="btn" href={d.ensina.exercicios} download><strong>Lista de exercícios de fixação</strong></a>}
+      </div>
+    </section>
+  )}
+</Layout>

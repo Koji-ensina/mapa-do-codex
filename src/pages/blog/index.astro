@@ -1,0 +1,17 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+const posts = (await getCollection('blog')).sort((a, b) => b.data.data.getTime() - a.data.data.getTime());
+const fmt = (d: Date) => d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+<Layout title="Blog" description="Artigos do professor sobre matemática e física.">
+  <h1>Blog</h1>
+  <div class="grid slide-group">
+    {posts.map((p) => (
+      <a class="card opt" href={`/blog/${p.id}/`}>
+        <h3>{p.data.titulo}</h3>
+        <p class="area">{fmt(p.data.data)}{p.data.exemplo ? ' · Exemplo' : ''}</p>
+      </a>
+    ))}
+  </div>
+</Layout>

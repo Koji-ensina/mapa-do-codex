@@ -1,0 +1,19 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { MODOS } from '../site';
+---
+<Layout description="Matemática e física: escolha entre treino rápido para a prova e aprender de verdade.">
+  <section class="hero">
+    <h1 class="in-title">E aí? Bora aprender o que hoje?</h1>
+    <div class="btns">
+      <a class="btn btn--accent in-btn1" href="/modo/salva/">
+        <strong>{MODOS.salva.titulo}</strong>
+        <span>{MODOS.salva.linha}</span>
+      </a>
+      <a class="btn in-btn2" href="/modo/ensina/">
+        <strong>{MODOS.ensina.titulo}</strong>
+        <span>{MODOS.ensina.linha}</span>
+      </a>
+    </div>
+  </section>
+</Layout>

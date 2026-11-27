@@ -1,0 +1,18 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+const itens = (await getCollection('faq')).sort((a, b) => a.data.ordem - b.data.ordem);
+const renderizados = await Promise.all(itens.map(async (i) => ({ i, C: (await render(i)).Content })));
+---
+<Layout title="Dúvidas comuns" description="Dúvidas comuns de matemática e física, respondidas pelo professor.">
+  <h1>Dúvidas comuns</h1>
+  <div>
+    {renderizados.map(({ i, C }) => (
+      <details>
+        <summary>{i.data.pergunta}</summary>
+        {i.data.exemplo && <p class="exemplo-aviso">Exemplo.</p>}
+        <div class="prose"><C /></div>
+      </details>
+    ))}
+  </div>
+</Layout>

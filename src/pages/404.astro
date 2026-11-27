@@ -1,0 +1,12 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { MODOS } from '../site';
+---
+<Layout title="Página não encontrada" description="Essa página não existe." noindex>
+  <h1>Essa página não existe.</h1>
+  <p><a href="/">Voltar ao início</a></p>
+  <div class="btns">
+    <a class="btn btn--accent" href="/modo/salva/"><strong>{MODOS.salva.titulo}</strong><span>{MODOS.salva.linha}</span></a>
+    <a class="btn" href="/modo/ensina/"><strong>{MODOS.ensina.titulo}</strong><span>{MODOS.ensina.linha}</span></a>
+  </div>
+</Layout>

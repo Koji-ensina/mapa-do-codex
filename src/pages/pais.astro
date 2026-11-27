@@ -1,0 +1,21 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { whatsappLink } from '../site';
+const zap = whatsappLink();
+---
+<Layout title="Para os pais" description="Como funciona o reforço de matemática e física: método, serviços e contato.">
+  <h1>Para os pais</h1>
+  <section class="bloco" aria-labelledby="h-metodo">
+    <h2 id="h-metodo">Método</h2>
+    <p>Descobrir as fragilidades do aluno, resolvê-las, numa linguagem acessível, a que o aluno entende.</p>
+  </section>
+  <section class="bloco" aria-labelledby="h-servicos">
+    <h2 id="h-servicos">Serviços</h2>
+    <ul>
+      <li>Aula individual</li>
+      <li>Reforço no espaço do professor</li>
+      <li>Aulas avulsas e planos</li>
+    </ul>
+    {zap && <a class="btn btn--accent" href={zap} rel="noopener"><strong>Falar no WhatsApp</strong></a>}
+  </section>
+</Layout>

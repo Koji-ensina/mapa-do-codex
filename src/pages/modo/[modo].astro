@@ -1,0 +1,108 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { MODOS } from '../../site';
+
+export function getStaticPaths() {
+  return [{ params: { modo: 'salva' } }, { params: { modo: 'ensina' } }];
+}
+const { modo } = Astro.params as { modo: 'salva' | 'ensina' };
+const info = MODOS[modo];
+const topicos = (await getCollection('topics')).sort((a, b) => a.data.titulo.localeCompare(b.data.titulo, 'pt-BR'));
+const areas = ['Matemática', 'Física'] as const;
+const indice = topicos.map((t) => ({ slug: t.id, titulo: t.data.titulo, area: t.data.area, apelidos: t.data.apelidos }));
+---
+<Layout title={info.titulo} description={`${info.titulo} ${info.linha} Escolha o assunto de matemática ou física.`}>
+  <header>
+    <h1>{info.titulo}</h1>
+    <p class="lead-line">{info.linha}</p>
+  </header>
+
+  <div class="search" role="search">
+    <label for="busca">O que você quer estudar?</label>
+    <input id="busca" type="search" autocomplete="off" />
+  </div>
+
+  <div class="filters" role="group" aria-label="Categoria">
+    {areas.map((a) => <button class="btn" type="button" data-area={a} aria-pressed="false">{a}</button>)}
+  </div>
+
+  <p id="nenhum" role="status" hidden>Nenhum assunto encontrado.</p>
+
+  <div id="lista">
+    {areas.map((a) => {
+      const doArea = topicos.filter((t) => t.data.area === a);
+      return doArea.length > 0 && (
+        <section data-secao={a} aria-labelledby={`h-${a}`}>
+          <h2 id={`h-${a}`}>{a}</h2>
+          <div class="grid slide-group" style="margin-top: var(--s3)">
+            {doArea.map((t) => (
+              <a class="card opt" href={`/assunto/${t.id}/#${modo}`} data-slug={t.id} data-area={a}>
+                <h3>{t.data.titulo}</h3>
+                {t.data.exemplo && <p class="area">Exemplo</p>}
+              </a>
+            ))}
+          </div>
+        </section>
+      );
+    })}
+  </div>
+
+  <script type="application/json" id="indice" set:html={JSON.stringify(indice)} />
+  <script>
+    const normalizar = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+    function distancia(a, b) {
+      const m = a.length, n = b.length;
+      if (Math.abs(m - n) > 2) return 99;
+      let ant = Array.from({ length: n + 1 }, (_, j) => j);
+      for (let i = 1; i <= m; i++) {
+        const atual = [i];
+        for (let j = 1; j <= n; j++) {
+          atual[j] = Math.min(ant[j] + 1, atual[j - 1] + 1, ant[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        }
+        ant = atual;
+      }
+      return ant[n];
+    }
+    const indice = JSON.parse(document.getElementById('indice').textContent).map((t) => {
+      const texto = normalizar([t.titulo, ...t.apelidos].join(' '));
+      return { ...t, texto, palavras: texto.split(/[^a-z0-9]+/).filter(Boolean) };
+    });
+    const entrada = document.getElementById('busca');
+    const cartoes = [...document.querySelectorAll('#lista a.card')];
+    const secoes = [...document.querySelectorAll('#lista section')];
+    const filtros = [...document.querySelectorAll('.filters button')];
+    const nenhum = document.getElementById('nenhum');
+    let areaAtiva = null;
+
+    function pontuar(t, tokens) {
+      let total = 0;
+      for (const tk of tokens) {
+        if (t.texto.includes(tk)) { total += 2; continue; }
+        const tolera = tk.length >= 7 ? 2 : tk.length >= 4 ? 1 : 0;
+        if (tolera && t.palavras.some((p) => distancia(tk, p) <= tolera)) total += 1;
+      }
+      return total;
+    }
+    function atualizar() {
+      const tokens = normalizar(entrada.value).split(/\s+/).filter(Boolean);
+      const pontos = new Map(indice.map((t) => [t.slug, tokens.length ? pontuar(t, tokens) : 1]));
+      let visiveis = 0;
+      for (const c of cartoes) {
+        const ok = pontos.get(c.dataset.slug) > 0 && (!areaAtiva || c.dataset.area === areaAtiva);
+        c.hidden = !ok;
+        if (ok) visiveis++;
+      }
+      for (const s of secoes) s.hidden = ![...s.querySelectorAll('a.card')].some((c) => !c.hidden);
+      nenhum.hidden = visiveis > 0;
+    }
+    entrada.addEventListener('input', atualizar);
+    for (const f of filtros) {
+      f.addEventListener('click', () => {
+        areaAtiva = areaAtiva === f.dataset.area ? null : f.dataset.area;
+        filtros.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.area === areaAtiva)));
+        atualizar();
+      });
+    }
+  </script>
+</Layout>

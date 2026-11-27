@@ -1,0 +1,11 @@
+---
+import { SITE } from '../site';
+const ano = new Date().getFullYear();
+const data = new Date(`${SITE.updated}T12:00:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© {ano} {SITE.name}</span>
+    <span>Versão {SITE.version}, atualizado em {data}</span>
+  </div>
+</footer>
